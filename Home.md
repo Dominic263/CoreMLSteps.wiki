@@ -84,3 +84,52 @@ tagger.enumerateTags(in: text.startIndex..<text.endIndex,
 ```
 
 
+
+## Learning 
+
+Text Classifier example 
+
+```swift
+import Foundation
+import CreateML
+
+guard let trainingDataFileURL = Bundle.main.url(forResource: "amazon-reviews", withExtension: "json"),
+let testingDataFileURL = Bundle.main.url(forResource: "testing-reviews", withExtension: "json") else {
+    fatalError("Error! Could not load resource files.")
+}
+
+do {
+    let trainingDataTable = try MLDataTable(contentsOf: trainingDataFileURL)
+    let testingDataTable = try MLDataTable(contentsOf: testingDataFileURL)
+    
+    let stats = """
+    
+    ==========================================
+    Entries used for training: \(trainingDataTable.size)
+    Entries used for testing: \(testingDataTable.size)
+    
+    """
+    print(stats)
+    
+    let sentimentClassifier = try MLTextClassifier(trainingData: trainingDataTable, textColumn: "text", labelColumn: "label")
+    
+    let trainingAccuracy = (1.0 - sentimentClassifier.trainingMetrics.classificationError) * 100
+    let validationAccuracy = (1.0 - sentimentClassifier.validationMetrics.classificationError) * 100
+        
+    let evaluationMetrics = sentimentClassifier.evaluation(on: testingDataTable)
+    let evaluationAccuracy = (1.0 - evaluationMetrics.classificationError) * 100
+    
+    let message = """
+    
+    ==========================================
+    Training accuracy: \(trainingAccuracy)
+    Validation accuracy: \(validationAccuracy)
+    Evaluation accuracy: \(evaluationAccuracy)
+    
+    """
+    print(message)
+} catch {
+    print(error.localizedDescription)
+}
+
+```
